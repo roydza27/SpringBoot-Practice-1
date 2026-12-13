@@ -3,11 +3,12 @@ package com.example.practice.prg1.service;
 import com.example.practice.prg1.dto.CreateDepartmentRequest;
 import com.example.practice.prg1.dto.DepartmentResponse;
 import com.example.practice.prg1.entity.Department;
-import com.example.practice.prg1.repository.DepartmentRepository;
 import com.example.practice.prg1.exception.DepartmentNotFoundException;
+import com.example.practice.prg1.repository.DepartmentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
 
 @Service
 public class DepartmentServiceImpl implements DepartmentService {
@@ -27,10 +28,9 @@ public class DepartmentServiceImpl implements DepartmentService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DepartmentResponse> getAllDepartments() {
-        return departmentRepository.findAll().stream()
-                .map(d -> new DepartmentResponse(d.getId(), d.getName(), d.getCode()))
-                .toList();
+    public Page<DepartmentResponse> getAllDepartments(Pageable pageable) {
+        return departmentRepository.findAll(pageable)
+                .map(d -> new DepartmentResponse(d.getId(), d.getName(), d.getCode()));
     }
 
     @Override
@@ -39,5 +39,14 @@ public class DepartmentServiceImpl implements DepartmentService {
         Department dept = departmentRepository.findById(id)
                 .orElseThrow(() -> new DepartmentNotFoundException(id));
         return new DepartmentResponse(dept.getId(), dept.getName(), dept.getCode());
+    }
+
+    @Override
+    @Transactional
+    public void deleteDepartment(Long id) {
+        if (!departmentRepository.existsById(id)) {
+            throw new DepartmentNotFoundException(id);
+        }
+        departmentRepository.deleteById(id);
     }
 }
