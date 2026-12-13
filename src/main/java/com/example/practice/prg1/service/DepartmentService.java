@@ -7,4 +7,5 @@ import java.util.List;
 public interface DepartmentService {
     DepartmentResponse createDepartment(CreateDepartmentRequest request);
     List<DepartmentResponse> getAllDepartments();
+    DepartmentResponse getDepartmentById(Long id);
 }
